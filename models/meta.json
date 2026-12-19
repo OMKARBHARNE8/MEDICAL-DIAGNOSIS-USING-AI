@@ -1,0 +1,1084 @@
+{
+  "sklearn_version": "1.6.1",
+  "models": {
+    "diabetes": {
+      "title": "Diabetes",
+      "file": "diabetes_model.sav",
+      "columns": [
+        "Pregnancies",
+        "Glucose",
+        "BloodPressure",
+        "SkinThickness",
+        "Insulin",
+        "BMI",
+        "DiabetesPedigreeFunction",
+        "Age"
+      ],
+      "fields": [
+        {
+          "col": "Pregnancies",
+          "label": "Pregnancies",
+          "kind": "int",
+          "lo": 0,
+          "hi": 20,
+          "help": null,
+          "zero_unknown": false,
+          "default": 3
+        },
+        {
+          "col": "Glucose",
+          "label": "Glucose (mg/dL)",
+          "kind": "int",
+          "lo": 0,
+          "hi": 300,
+          "help": "Enter 0 if unknown (the model then uses a typical value).",
+          "zero_unknown": true,
+          "default": 117
+        },
+        {
+          "col": "BloodPressure",
+          "label": "Blood pressure (diastolic, mm Hg)",
+          "kind": "int",
+          "lo": 0,
+          "hi": 200,
+          "help": "Enter 0 if unknown (the model then uses a typical value).",
+          "zero_unknown": true,
+          "default": 72
+        },
+        {
+          "col": "SkinThickness",
+          "label": "Skin thickness (mm)",
+          "kind": "int",
+          "lo": 0,
+          "hi": 100,
+          "help": "Enter 0 if unknown (the model then uses a typical value).",
+          "zero_unknown": true,
+          "default": 29
+        },
+        {
+          "col": "Insulin",
+          "label": "Insulin (mu U/ml)",
+          "kind": "int",
+          "lo": 0,
+          "hi": 900,
+          "help": "Enter 0 if unknown (the model then uses a typical value).",
+          "zero_unknown": true,
+          "default": 125
+        },
+        {
+          "col": "BMI",
+          "label": "BMI",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 70.0,
+          "help": "Enter 0 if unknown (the model then uses a typical value).",
+          "zero_unknown": true,
+          "default": 32.3,
+          "decimals": 2,
+          "step": 0.7
+        },
+        {
+          "col": "DiabetesPedigreeFunction",
+          "label": "Diabetes pedigree function",
+          "kind": "float",
+          "lo": 0.05,
+          "hi": 2.5,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.3725,
+          "decimals": 3,
+          "step": 0.0245
+        },
+        {
+          "col": "Age",
+          "label": "Age",
+          "kind": "int",
+          "lo": 18,
+          "hi": 100,
+          "help": null,
+          "zero_unknown": false,
+          "default": 29
+        }
+      ],
+      "metrics": {
+        "accuracy": 0.7574257986022693,
+        "sensitivity": 0.7213836477987422,
+        "specificity": 0.7766666666666668,
+        "f1": 0.6753116560699,
+        "roc_auc": 0.8375108315863032
+      },
+      "evaluation": "3x repeated stratified 5-fold CV",
+      "n_rows": 768,
+      "n_positive": 268,
+      "note": "Moderate reliability. Screening aid only; trained on 768 records."
+    },
+    "heart_disease": {
+      "title": "Heart Disease",
+      "file": "heart_disease_model.sav",
+      "columns": [
+        "age",
+        "sex",
+        "cp",
+        "trestbps",
+        "chol",
+        "fbs",
+        "restecg",
+        "thalach",
+        "exang",
+        "oldpeak",
+        "slope",
+        "ca",
+        "thal"
+      ],
+      "fields": [
+        {
+          "col": "age",
+          "label": "Age",
+          "kind": "int",
+          "lo": 1,
+          "hi": 120,
+          "help": null,
+          "zero_unknown": false,
+          "default": 55
+        },
+        {
+          "col": "sex",
+          "label": "Sex",
+          "kind": "choice",
+          "options": [
+            [
+              0,
+              "Female"
+            ],
+            [
+              1,
+              "Male"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "cp",
+          "label": "Chest pain type (0-3)",
+          "kind": "choice",
+          "options": [
+            [
+              0,
+              "0"
+            ],
+            [
+              1,
+              "1"
+            ],
+            [
+              2,
+              "2"
+            ],
+            [
+              3,
+              "3"
+            ]
+          ],
+          "help": null,
+          "default": 0
+        },
+        {
+          "col": "trestbps",
+          "label": "Resting blood pressure (mm Hg)",
+          "kind": "int",
+          "lo": 50,
+          "hi": 250,
+          "help": null,
+          "zero_unknown": false,
+          "default": 130
+        },
+        {
+          "col": "chol",
+          "label": "Serum cholesterol (mg/dL)",
+          "kind": "int",
+          "lo": 100,
+          "hi": 600,
+          "help": null,
+          "zero_unknown": false,
+          "default": 240
+        },
+        {
+          "col": "fbs",
+          "label": "Fasting blood sugar > 120 mg/dL",
+          "kind": "choice",
+          "options": [
+            [
+              0,
+              "No"
+            ],
+            [
+              1,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 0
+        },
+        {
+          "col": "restecg",
+          "label": "Resting ECG result (0-2)",
+          "kind": "choice",
+          "options": [
+            [
+              0,
+              "0"
+            ],
+            [
+              1,
+              "1"
+            ],
+            [
+              2,
+              "2"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "thalach",
+          "label": "Maximum heart rate",
+          "kind": "int",
+          "lo": 60,
+          "hi": 220,
+          "help": null,
+          "zero_unknown": false,
+          "default": 153
+        },
+        {
+          "col": "exang",
+          "label": "Exercise-induced angina",
+          "kind": "choice",
+          "options": [
+            [
+              0,
+              "No"
+            ],
+            [
+              1,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 0
+        },
+        {
+          "col": "oldpeak",
+          "label": "ST depression induced by exercise",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 7.0,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.8,
+          "decimals": 3,
+          "step": 0.07
+        },
+        {
+          "col": "slope",
+          "label": "Slope of peak exercise ST segment (0-2)",
+          "kind": "choice",
+          "options": [
+            [
+              0,
+              "0"
+            ],
+            [
+              1,
+              "1"
+            ],
+            [
+              2,
+              "2"
+            ]
+          ],
+          "help": null,
+          "default": 2
+        },
+        {
+          "col": "ca",
+          "label": "Major vessels coloured by fluoroscopy (0-4)",
+          "kind": "choice",
+          "options": [
+            [
+              0,
+              "0"
+            ],
+            [
+              1,
+              "1"
+            ],
+            [
+              2,
+              "2"
+            ],
+            [
+              3,
+              "3"
+            ],
+            [
+              4,
+              "4"
+            ]
+          ],
+          "help": null,
+          "default": 0
+        },
+        {
+          "col": "thal",
+          "label": "Thal (dataset code 0-3; 2 is most common)",
+          "kind": "choice",
+          "options": [
+            [
+              0,
+              "0"
+            ],
+            [
+              1,
+              "1"
+            ],
+            [
+              2,
+              "2"
+            ],
+            [
+              3,
+              "3"
+            ]
+          ],
+          "help": "Use the code from the source dataset (UCI Heart Disease / Kaggle copy).",
+          "default": 2
+        }
+      ],
+      "metrics": {
+        "accuracy": 0.8261566484517305,
+        "sensitivity": 0.8848484848484848,
+        "specificity": 0.7563492063492064,
+        "f1": 0.8469200559002787,
+        "roc_auc": 0.8974025974025975
+      },
+      "evaluation": "3x repeated stratified 5-fold CV",
+      "n_rows": 303,
+      "n_positive": 165,
+      "note": "Moderate reliability. Small dataset (303 patients)."
+    },
+    "parkinsons": {
+      "title": "Parkinson's",
+      "file": "parkinsons_model.sav",
+      "columns": [
+        "MDVP:Fo(Hz)",
+        "MDVP:Fhi(Hz)",
+        "MDVP:Flo(Hz)",
+        "MDVP:Jitter(%)",
+        "MDVP:Jitter(Abs)",
+        "MDVP:RAP",
+        "MDVP:PPQ",
+        "Jitter:DDP",
+        "MDVP:Shimmer",
+        "MDVP:Shimmer(dB)",
+        "Shimmer:APQ3",
+        "Shimmer:APQ5",
+        "MDVP:APQ",
+        "Shimmer:DDA",
+        "NHR",
+        "HNR",
+        "RPDE",
+        "DFA",
+        "spread1",
+        "spread2",
+        "D2",
+        "PPE"
+      ],
+      "fields": [
+        {
+          "col": "MDVP:Fo(Hz)",
+          "label": "MDVP:Fo(Hz)",
+          "kind": "float",
+          "lo": 2.4469999999999885,
+          "hi": 345.99100000000004,
+          "help": null,
+          "zero_unknown": false,
+          "default": 148.79,
+          "decimals": 2,
+          "step": 3.4354400000000003
+        },
+        {
+          "col": "MDVP:Fhi(Hz)",
+          "label": "MDVP:Fhi(Hz)",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 836.9725,
+          "help": null,
+          "zero_unknown": false,
+          "default": 175.829,
+          "decimals": 2,
+          "step": 8.369724999999999
+        },
+        {
+          "col": "MDVP:Flo(Hz)",
+          "label": "MDVP:Flo(Hz)",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 326.017,
+          "help": null,
+          "zero_unknown": false,
+          "default": 104.315,
+          "decimals": 2,
+          "step": 3.26017
+        },
+        {
+          "col": "MDVP:Jitter(%)",
+          "label": "MDVP:Jitter(%)",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.0489,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.00494,
+          "decimals": 5,
+          "step": 0.000489
+        },
+        {
+          "col": "MDVP:Jitter(Abs)",
+          "label": "MDVP:Jitter(Abs)",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.00038649999999999996,
+          "help": null,
+          "zero_unknown": false,
+          "default": 3e-05,
+          "decimals": 7,
+          "step": 3.864999999999999e-06
+        },
+        {
+          "col": "MDVP:RAP",
+          "label": "MDVP:RAP",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.03182,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.0025,
+          "decimals": 5,
+          "step": 0.00031820000000000004
+        },
+        {
+          "col": "MDVP:PPQ",
+          "label": "MDVP:PPQ",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.028909999999999998,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.00269,
+          "decimals": 5,
+          "step": 0.0002891
+        },
+        {
+          "col": "Jitter:DDP",
+          "label": "Jitter:DDP",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.095475,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.00749,
+          "decimals": 5,
+          "step": 0.0009547500000000001
+        },
+        {
+          "col": "MDVP:Shimmer",
+          "label": "MDVP:Shimmer",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.17385,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.02297,
+          "decimals": 4,
+          "step": 0.0017385
+        },
+        {
+          "col": "MDVP:Shimmer(dB)",
+          "label": "MDVP:Shimmer(dB)",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 1.9105,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.221,
+          "decimals": 3,
+          "step": 0.019105
+        },
+        {
+          "col": "Shimmer:APQ3",
+          "label": "Shimmer:APQ3",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.08243,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.01279,
+          "decimals": 5,
+          "step": 0.0008243
+        },
+        {
+          "col": "Shimmer:APQ5",
+          "label": "Shimmer:APQ5",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.11624999999999999,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.01347,
+          "decimals": 4,
+          "step": 0.0011625
+        },
+        {
+          "col": "MDVP:APQ",
+          "label": "MDVP:APQ",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.203075,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.01826,
+          "decimals": 4,
+          "step": 0.00203075
+        },
+        {
+          "col": "Shimmer:DDA",
+          "label": "Shimmer:DDA",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.24730999999999997,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.03836,
+          "decimals": 4,
+          "step": 0.0024730999999999998
+        },
+        {
+          "col": "NHR",
+          "label": "NHR",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.471905,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.01166,
+          "decimals": 4,
+          "step": 0.00471905
+        },
+        {
+          "col": "HNR",
+          "label": "HNR",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 45.349999999999994,
+          "help": null,
+          "zero_unknown": false,
+          "default": 22.085,
+          "decimals": 2,
+          "step": 0.45349999999999996
+        },
+        {
+          "col": "RPDE",
+          "label": "RPDE",
+          "kind": "float",
+          "lo": 0.04227950000000005,
+          "hi": 0.8994414999999999,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.495954,
+          "decimals": 4,
+          "step": 0.008571619999999999
+        },
+        {
+          "col": "DFA",
+          "label": "DFA",
+          "kind": "float",
+          "lo": 0.44877899999999993,
+          "hi": 0.950791,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.722254,
+          "decimals": 4,
+          "step": 0.005020120000000001
+        },
+        {
+          "col": "spread1",
+          "label": "spread1",
+          "kind": "float",
+          "lo": -10.7304605,
+          "hi": 0.33144550000000006,
+          "help": null,
+          "zero_unknown": false,
+          "default": -5.720868,
+          "decimals": 2,
+          "step": 0.11061906
+        },
+        {
+          "col": "spread2",
+          "label": "spread2",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.6726025,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.218885,
+          "decimals": 4,
+          "step": 0.006726025
+        },
+        {
+          "col": "D2",
+          "label": "D2",
+          "kind": "float",
+          "lo": 0.29935299999999976,
+          "hi": 4.795089000000001,
+          "help": null,
+          "zero_unknown": false,
+          "default": 2.361532,
+          "decimals": 3,
+          "step": 0.04495736000000001
+        },
+        {
+          "col": "PPE",
+          "label": "PPE",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 0.768781,
+          "help": null,
+          "zero_unknown": false,
+          "default": 0.194052,
+          "decimals": 4,
+          "step": 0.007687810000000001
+        }
+      ],
+      "metrics": {
+        "accuracy": 0.8208362620357725,
+        "sensitivity": 0.9399485990477501,
+        "specificity": 0.37555555555555553,
+        "f1": 0.8769110494663467,
+        "roc_auc": NaN
+      },
+      "evaluation": "5x patient-wise 5-fold CV",
+      "n_rows": 195,
+      "n_positive": 147,
+      "note": "LOW reliability. Only 32 people in the training data; patient-wise AUC is about 0.7. Experimental demo."
+    },
+    "lung_cancer": {
+      "title": "Lung Cancer",
+      "file": "lungs_disease_model.sav",
+      "columns": [
+        "GENDER",
+        "AGE",
+        "SMOKING",
+        "YELLOW_FINGERS",
+        "ANXIETY",
+        "PEER_PRESSURE",
+        "CHRONIC DISEASE",
+        "FATIGUE",
+        "ALLERGY",
+        "WHEEZING",
+        "ALCOHOL CONSUMING",
+        "COUGHING",
+        "SHORTNESS OF BREATH",
+        "SWALLOWING DIFFICULTY",
+        "CHEST PAIN"
+      ],
+      "fields": [
+        {
+          "col": "GENDER",
+          "label": "Sex",
+          "kind": "choice",
+          "options": [
+            [
+              0,
+              "Female"
+            ],
+            [
+              1,
+              "Male"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "AGE",
+          "label": "Age",
+          "kind": "int",
+          "lo": 1,
+          "hi": 120,
+          "help": null,
+          "zero_unknown": false,
+          "default": 62
+        },
+        {
+          "col": "SMOKING",
+          "label": "Smoking",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "YELLOW_FINGERS",
+          "label": "Yellow fingers",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "ANXIETY",
+          "label": "Anxiety",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "PEER_PRESSURE",
+          "label": "Peer pressure",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "CHRONIC DISEASE",
+          "label": "Chronic disease",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "FATIGUE",
+          "label": "Fatigue",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "ALLERGY",
+          "label": "Allergy",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "WHEEZING",
+          "label": "Wheezing",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "ALCOHOL CONSUMING",
+          "label": "Alcohol consumption",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "COUGHING",
+          "label": "Coughing",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "SHORTNESS OF BREATH",
+          "label": "Shortness of breath",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "SWALLOWING DIFFICULTY",
+          "label": "Swallowing difficulty",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        },
+        {
+          "col": "CHEST PAIN",
+          "label": "Chest pain",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "No"
+            ],
+            [
+              2,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 1
+        }
+      ],
+      "metrics": {
+        "accuracy": 0.8694588744588746,
+        "sensitivity": 0.8823581560283689,
+        "specificity": 0.7928571428571428,
+        "f1": 0.9208989906046059,
+        "roc_auc": 0.9456465298885512
+      },
+      "evaluation": "3x repeated stratified 5-fold CV",
+      "n_rows": 276,
+      "n_positive": 238,
+      "note": "LOW reliability. Small survey dataset with very few negative cases (38). This is a symptom survey, not a clinical test."
+    },
+    "thyroid": {
+      "title": "Hypo-Thyroid",
+      "file": "Thyroid_model.sav",
+      "columns": [
+        "age",
+        "sex",
+        "on thyroxine",
+        "TSH",
+        "T3 measured",
+        "T3",
+        "TT4"
+      ],
+      "fields": [
+        {
+          "col": "age",
+          "label": "Age",
+          "kind": "int",
+          "lo": 1,
+          "hi": 120,
+          "help": null,
+          "zero_unknown": false,
+          "default": 54
+        },
+        {
+          "col": "sex",
+          "label": "Sex",
+          "kind": "choice",
+          "options": [
+            [
+              1,
+              "Female"
+            ],
+            [
+              0,
+              "Male"
+            ]
+          ],
+          "help": null,
+          "default": 1.0
+        },
+        {
+          "col": "on thyroxine",
+          "label": "Currently on thyroxine",
+          "kind": "choice",
+          "options": [
+            [
+              0,
+              "No"
+            ],
+            [
+              1,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 0
+        },
+        {
+          "col": "TSH",
+          "label": "TSH (mIU/L)",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 600.0,
+          "help": null,
+          "zero_unknown": false,
+          "default": 1.6,
+          "decimals": 2,
+          "step": 6.0
+        },
+        {
+          "col": "T3 measured",
+          "label": "T3 was measured",
+          "kind": "choice",
+          "options": [
+            [
+              0,
+              "No"
+            ],
+            [
+              1,
+              "Yes"
+            ]
+          ],
+          "help": null,
+          "default": 0
+        },
+        {
+          "col": "T3",
+          "label": "T3 (nmol/L)",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 12.0,
+          "help": "Ignored (average value used) when T3 was not measured.",
+          "zero_unknown": false,
+          "fill_if_zero": "T3 measured",
+          "fill_value": 2.0135043304463696,
+          "default": 2.013499833,
+          "decimals": 2,
+          "step": 0.12
+        },
+        {
+          "col": "TT4",
+          "label": "TT4 (nmol/L)",
+          "kind": "float",
+          "lo": 0.0,
+          "hi": 450.0,
+          "help": null,
+          "zero_unknown": false,
+          "default": 106.0,
+          "decimals": 2,
+          "step": 4.5
+        }
+      ],
+      "metrics": {
+        "accuracy": 0.9736585451543204,
+        "sensitivity": 0.9371322813169687,
+        "specificity": 0.9767241379310345,
+        "f1": 0.8468257402045257,
+        "roc_auc": 0.9883551551712941
+      },
+      "evaluation": "3x repeated stratified 5-fold CV",
+      "n_rows": 3771,
+      "n_positive": 291,
+      "note": "Good separation on this dataset (high AUC) but trained on one public dataset."
+    }
+  }
+}

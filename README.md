@@ -1,86 +1,57 @@
-# 🏥 AI-Powered Disease Prediction Platform
+# AI-Powered Disease Risk Screening
 
-A unified, machine-learning-powered web application built with **Streamlit** that predicts the likelihood of five major health conditions. The application features a modern, ultra-compact dark interface with glassmorphism effects for an enhanced user experience.
+A Streamlit app with five small machine-learning models (diabetes, heart disease, Parkinson's,
+lung cancer, hypothyroidism). **It is an educational demo, not a medical device, and it cannot diagnose
+anything.** Results are shown as a model risk score, never as a diagnosis.
 
-## 🚀 Features
-
-  * **Multi-Disease Diagnosis:** specialized prediction tabs for five different conditions:
-      * **Diabetes:** Predicts based on glucose, insulin, BMI, age, etc.
-      * **Heart Disease:** Analyzes chest pain, cholesterol, resting EC, etc.
-      * **Parkinson’s:** Uses vocal frequency parameters (MDVP, Jitter, Shimmer) for detection.
-      * **Lung Cancer:** Considers lifestyle factors like smoking, anxiety, and chronic diseases.
-      * **Hypo-Thyroid:** Analyzes T3, TT4, TSH levels, and medication history.
-  * **Modern UI/UX:**
-      * **Dark Mode:** Custom CSS styling with a deep blue/purple gradient background.
-      * **Glassmorphism:** Translucent sidebar and result cards with blur effects.
-      * **Tab Navigation:** Compact tab-based layout to easily switch between disease models without reloading.
-  * **Real-time Results:** Instant feedback displaying "Prediction Result" cards indicating positive or negative diagnoses.
-
-## 🛠️ Tech Stack
-
-  * **Language:** Python 3.x
-  * **Framework:** Streamlit
-  * **Data Processing:** Pandas, NumPy
-  * **Machine Learning:** Scikit-Learn
-  * **Serialization:** Pickle
-
-## 📂 Project Structure
-
-```text
-├── models/                     # Directory for ML model files (Required)
-│   ├── diabetes_model.sav
-│   ├── heart_disease_model.sav
-│   ├── parkinsons_model.sav
-│   ├── lungs_disease_model.sav
-│   └── Thyroid_model.sav
-├── app.py                      # Main application source code
-├── requirements.txt            # Python dependencies
-└── README.md                   # Project documentation
-```
-
-## ⚙️ Installation & Setup
-
-### 1\. Clone the Repository
+## Quick start
 
 ```bash
-git clone <your-repo-url>
-cd <your-repo-folder>
-```
-
-### 2\. Install Dependencies
-
-It is recommended to use a virtual environment. Install the required libraries using the provided `requirements.txt` file.
-
-```bash
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-### 3\. Model Setup (Crucial Step)
-
-The application expects trained machine learning models to be present in a specific directory. You must create a `models` folder and place your `.sav` files there.
-
-1.  Create a folder named `models` in the root directory.
-2.  Ensure the following files exist inside it:
-      * `diabetes_model.sav`
-      * `heart_disease_model.sav`
-      * `parkinsons_model.sav`
-      * `lungs_disease_model.sav`
-      * `Thyroid_model.sav`
-
-### 4\. Run the Application
-
-Launch the Streamlit server:
-
-```bash
+python train_models.py        # retrains all models + writes models/meta.json (takes ~1 minute)
 streamlit run app.py
 ```
 
-The app will open in your default browser at `http://localhost:8501`.
+Run `train_models.py` whenever you change scikit-learn versions: `.sav` files are Python pickles and
+only load reliably with the version that created them. Only load `.sav` files you trust.
 
-## 🖥️ Usage Guide
+## Project layout
 
-1.  **Select a Disease:** Click on the tabs (e.g., "Diabetes", "Heart Disease") at the top of the interface.
-2.  **Input Data:** Enter the patient's medical details in the input fields. The form layout is optimized with multi-column grids for compactness.
-3.  **Predict:** Click the green "Predict" button (e.g., "Predict Diabetes").
-4.  **View Results:** A result card will appear showing whether the person is likely to have the disease (🚨) or is healthy (✅).
+```
+app.py                 Streamlit UI (builds every form from models/meta.json)
+train_models.py        Retrains all five models, evaluates them, writes models/*
+Datasets/              Source CSV files
+models/                *.sav pipelines, meta.json, model_report.md   (generated)
+notebooks/             Original exploratory notebooks (superseded by train_models.py)
+```
 
+## Model performance (cross-validated)
+
+See `models/model_report.md` (regenerated on every training run). Current numbers:
+
+| Model | Rows | Accuracy | Sensitivity | Specificity | F1 | ROC-AUC |
+|---|---|---|---|---|---|---|
+| Diabetes | 768 | 0.757 | 0.721 | 0.777 | 0.675 | 0.838 |
+| Heart Disease | 303 | 0.826 | 0.885 | 0.756 | 0.847 | 0.897 |
+| Parkinson's | 195 | 0.816 | 0.919 | 0.467 | 0.882 | 0.767 |
+| Lung Cancer | 276 | 0.869 | 0.882 | 0.793 | 0.921 | 0.946 |
+| Hypo-Thyroid | 3771 | 0.974 | 0.937 | 0.977 | 0.847 | 0.988 |
+
+Sensitivity = share of sick people the model catches. Specificity = share of healthy people it clears.
+
+## Known limitations
+
+* **Parkinson's** is evaluated patient-wise (32 people, ~6 recordings each); it is the weakest model and
+  clears fewer than half of healthy people.
+* **Lung cancer** uses a small symptom survey with only 38 negative cases after removing duplicates.
+* **Diabetes** uses the Pima dataset (women of Pima heritage, age 21+); 0 in glucose / blood pressure /
+  skin thickness / insulin / BMI means "unknown" and is imputed.
+* **Heart** inputs use the dataset's own codes (e.g. `thal` 0-3), which may not match other coding schemes.
+* Form defaults are dataset medians, not a "healthy" profile. Risk scores come from class-weighted
+  models, so they are scores, not calibrated probabilities.
+
+## Datasets
+
+Pima Indians Diabetes, UCI Heart Disease (Cleveland), UCI Parkinson's (Oxford voice recordings),
+Lung Cancer survey (Kaggle), UCI Thyroid Disease (hypothyroid). Check each source's licence before redistributing.
