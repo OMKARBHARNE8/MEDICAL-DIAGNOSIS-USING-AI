@@ -1,5 +1,5 @@
 {
-  "sklearn_version": "1.6.1",
+  "sklearn_version": "1.8.0",
   "models": {
     "diabetes": {
       "title": "Diabetes",
@@ -357,11 +357,11 @@
         }
       ],
       "metrics": {
-        "accuracy": 0.8261566484517305,
-        "sensitivity": 0.8848484848484848,
-        "specificity": 0.7563492063492064,
-        "f1": 0.8469200559002787,
-        "roc_auc": 0.8974025974025975
+        "accuracy": 0.8317668488160291,
+        "sensitivity": 0.8666666666666666,
+        "specificity": 0.7902116402116401,
+        "f1": 0.8488111344823059,
+        "roc_auc": 0.9025225803003581
       },
       "evaluation": "3x repeated stratified 5-fold CV",
       "n_rows": 303,
@@ -662,16 +662,16 @@
         }
       ],
       "metrics": {
-        "accuracy": 0.8208362620357725,
-        "sensitivity": 0.9399485990477501,
-        "specificity": 0.37555555555555553,
-        "f1": 0.8769110494663467,
-        "roc_auc": NaN
+        "accuracy": 0.6933333333333334,
+        "sensitivity": 0.7374149659863946,
+        "specificity": 0.5583333333333333,
+        "f1": 0.7834209626351027,
+        "roc_auc": 0.7965419501133786
       },
-      "evaluation": "5x patient-wise 5-fold CV",
+      "evaluation": "5 repeats of patient-wise stratified 5-fold CV (OOF metrics aggregated per repeat)",
       "n_rows": 195,
       "n_positive": 147,
-      "note": "LOW reliability. Only 32 people in the training data; patient-wise AUC is about 0.7. Experimental demo."
+      "note": "Patient-wise CV across 32 participants: ROC-AUC 0.80, sensitivity 0.74, specificity 0.56. Small dataset; experimental screening demo only."
     },
     "lung_cancer": {
       "title": "Lung Cancer",
@@ -957,7 +957,7 @@
     },
     "thyroid": {
       "title": "Hypo-Thyroid",
-      "file": "Thyroid_model.sav",
+      "file": "thyroid_model.sav",
       "columns": [
         "age",
         "sex",
@@ -984,16 +984,16 @@
           "kind": "choice",
           "options": [
             [
-              1,
+              0,
               "Female"
             ],
             [
-              0,
+              1,
               "Male"
             ]
           ],
           "help": null,
-          "default": 1.0
+          "default": 0.0
         },
         {
           "col": "on thyroxine",
@@ -1020,7 +1020,7 @@
           "hi": 600.0,
           "help": null,
           "zero_unknown": false,
-          "default": 1.6,
+          "default": 1.4,
           "decimals": 2,
           "step": 6.0
         },
@@ -1047,11 +1047,11 @@
           "kind": "float",
           "lo": 0.0,
           "hi": 12.0,
-          "help": "Ignored (average value used) when T3 was not measured.",
+          "help": "Ignored (median value used) when T3 was not measured.",
           "zero_unknown": false,
           "fill_if_zero": "T3 measured",
-          "fill_value": 2.0135043304463696,
-          "default": 2.013499833,
+          "fill_value": 2.0,
+          "default": 2.0,
           "decimals": 2,
           "step": 0.12
         },
@@ -1063,22 +1063,22 @@
           "hi": 450.0,
           "help": null,
           "zero_unknown": false,
-          "default": 106.0,
+          "default": 103.0,
           "decimals": 2,
           "step": 4.5
         }
       ],
       "metrics": {
-        "accuracy": 0.9736585451543204,
-        "sensitivity": 0.9371322813169687,
-        "specificity": 0.9767241379310345,
-        "f1": 0.8468257402045257,
-        "roc_auc": 0.9883551551712941
+        "accuracy": 0.9766637974950376,
+        "sensitivity": 0.9645821157218,
+        "specificity": 0.9776819923371648,
+        "f1": 0.8654541092846297,
+        "roc_auc": 0.9896321917455456
       },
       "evaluation": "3x repeated stratified 5-fold CV",
       "n_rows": 3771,
       "n_positive": 291,
-      "note": "Good separation on this dataset (high AUC) but trained on one public dataset."
+      "note": "Imputation is learned inside the training pipeline; performance is cross-validated."
     }
   }
 }

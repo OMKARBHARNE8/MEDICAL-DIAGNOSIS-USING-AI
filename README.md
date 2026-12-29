@@ -1,57 +1,94 @@
-# AI-Powered Disease Risk Screening
+# Medical Diagnosis Using Machine Learning
 
-A Streamlit app with five small machine-learning models (diabetes, heart disease, Parkinson's,
-lung cancer, hypothyroidism). **It is an educational demo, not a medical device, and it cannot diagnose
-anything.** Results are shown as a model risk score, never as a diagnosis.
+This project is a small Streamlit application that uses machine learning to estimate risk for five conditions: diabetes, heart disease, Parkinson's disease, lung cancer, and hypothyroidism.
 
-## Quick start
+The models are for learning and demonstration only. They are trained on public datasets and must not be used to make medical decisions or replace a doctor's advice.
+
+## What the project does
+
+1. Loads a CSV dataset for each condition.
+2. Cleans the data and prepares the input features.
+3. Trains a Logistic Regression model for each dataset.
+4. Tests the models with cross-validation.
+5. Saves each trained model in `models/`.
+6. Runs a Streamlit form where a user can enter values and get a model score.
+
+Each saved model is a scikit-learn pipeline. This means the same preprocessing used during training is also applied when the app makes a prediction.
+
+## Run the application
 
 ```bash
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+python -m venv .venv
+```
+
+Activate the environment:
+
+```bash
+# Windows
+.venv\Scripts\activate
+
+# macOS / Linux
+source .venv/bin/activate
+```
+
+Install the packages and start the app:
+
+```bash
 pip install -r requirements.txt
-python train_models.py        # retrains all models + writes models/meta.json (takes ~1 minute)
 streamlit run app.py
 ```
 
-Run `train_models.py` whenever you change scikit-learn versions: `.sav` files are Python pickles and
-only load reliably with the version that created them. Only load `.sav` files you trust.
+The trained model files are already included, so you do not need to train them again just to run the app.
 
-## Project layout
+To train the models again and update `models/`, run:
 
-```
-app.py                 Streamlit UI (builds every form from models/meta.json)
-train_models.py        Retrains all five models, evaluates them, writes models/*
-Datasets/              Source CSV files
-models/                *.sav pipelines, meta.json, model_report.md   (generated)
-notebooks/             Original exploratory notebooks (superseded by train_models.py)
+```bash
+python train_models.py
 ```
 
-## Model performance (cross-validated)
+Use the scikit-learn version in `requirements.txt` when training or loading the saved `.sav` files.
 
-See `models/model_report.md` (regenerated on every training run). Current numbers:
+## Models and results
+
+All five models use Logistic Regression. The preprocessing is different for each dataset:
+
+- **Diabetes:** zero values in selected medical measurements are treated as missing, then median imputation and scaling are applied.
+- **Heart disease:** category codes are one-hot encoded and numeric columns are scaled.
+- **Parkinson's disease:** voice measurements are scaled. Cross-validation keeps recordings from the same participant together.
+- **Lung cancer:** survey labels are converted to numbers, duplicate rows are removed, and features are scaled.
+- **Hypothyroidism:** the raw CSV is used. Missing numeric values are filled with the median and missing category values with the most common value.
+
+The following scores are from the cross-validation run saved in `models/model_report.md`.
 
 | Model | Rows | Accuracy | Sensitivity | Specificity | F1 | ROC-AUC |
-|---|---|---|---|---|---|---|
+|---|---:|---:|---:|---:|---:|---:|
 | Diabetes | 768 | 0.757 | 0.721 | 0.777 | 0.675 | 0.838 |
-| Heart Disease | 303 | 0.826 | 0.885 | 0.756 | 0.847 | 0.897 |
-| Parkinson's | 195 | 0.816 | 0.919 | 0.467 | 0.882 | 0.767 |
+| Heart Disease | 303 | 0.832 | 0.867 | 0.790 | 0.849 | 0.903 |
+| Parkinson's | 195 | 0.693 | 0.737 | 0.558 | 0.783 | 0.797 |
 | Lung Cancer | 276 | 0.869 | 0.882 | 0.793 | 0.921 | 0.946 |
-| Hypo-Thyroid | 3771 | 0.974 | 0.937 | 0.977 | 0.847 | 0.988 |
+| Hypo-Thyroid | 3771 | 0.977 | 0.965 | 0.978 | 0.865 | 0.990 |
 
-Sensitivity = share of sick people the model catches. Specificity = share of healthy people it clears.
+Sensitivity measures how many positive cases are detected. Specificity measures how many negative cases are correctly identified. ROC-AUC measures how well the model separates the two classes.
 
-## Known limitations
+Parkinson's disease uses five repeats of patient-wise stratified five-fold cross-validation. Its scores are calculated from the combined out-of-fold predictions in each repeat. The other models use three repeats of stratified five-fold cross-validation.
 
-* **Parkinson's** is evaluated patient-wise (32 people, ~6 recordings each); it is the weakest model and
-  clears fewer than half of healthy people.
-* **Lung cancer** uses a small symptom survey with only 38 negative cases after removing duplicates.
-* **Diabetes** uses the Pima dataset (women of Pima heritage, age 21+); 0 in glucose / blood pressure /
-  skin thickness / insulin / BMI means "unknown" and is imputed.
-* **Heart** inputs use the dataset's own codes (e.g. `thal` 0-3), which may not match other coding schemes.
-* Form defaults are dataset medians, not a "healthy" profile. Risk scores come from class-weighted
-  models, so they are scores, not calibrated probabilities.
+## Important limitations
 
-## Datasets
+- These datasets are small or come from specific populations, so the results may not apply to other people.
+- The lung cancer dataset is a symptom survey and has few negative examples. It cannot confirm or rule out cancer.
+- Parkinson's recordings come from a limited number of participants. Patient-wise validation gives a more realistic test, but more data is needed.
+- The form's starting values are typical dataset values, not a healthy patient profile.
+- The displayed score is a model output, not a medically calibrated probability or diagnosis.
 
-Pima Indians Diabetes, UCI Heart Disease (Cleveland), UCI Parkinson's (Oxford voice recordings),
-Lung Cancer survey (Kaggle), UCI Thyroid Disease (hypothyroid). Check each source's licence before redistributing.
+## Project structure
+
+```text
+app.py                 Streamlit app
+train_models.py        Loads data, trains and evaluates the models
+Datasets/              CSV files used for training
+models/                Saved models, input details and model report
+notebooks/             One notebook for each disease model
+requirements.txt       Required Python packages
+.gitignore             Files ignored by Git
+```
+

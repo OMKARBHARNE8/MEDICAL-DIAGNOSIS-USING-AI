@@ -1,41 +1,28 @@
-"""
-Retrain all five disease models with the fixes found in the model audit.
+"""Train the five disease models and save the files used by app.py.
 
-Run:  python train_models.py
+Run this file with: python train_models.py
 
-Writes to models/:
-  *.sav        full scikit-learn Pipelines (preprocessing + classifier in ONE file)
-  meta.json    input fields, ranges, defaults and cross-validated metrics (read by app.py)
-  model_report.md   human-readable results table
-
-What changed vs. the original notebooks
-  * Class imbalance handled (class_weight="balanced") -> far fewer missed positives
-  * Scaling is part of the saved pipeline, so the app can never forget it
-  * Diabetes: 0 in Glucose/BloodPressure/SkinThickness/Insulin/BMI is treated as "unknown"
-  * Lung cancer: duplicate survey rows removed (they leaked between train and test)
-  * Thyroid: impossible age (455) removed; app fills T3 when it was not measured
-  * Parkinson's: evaluated PATIENT-WISE (same person never in train and test)
-  * Metrics are cross-validated and include sensitivity/specificity/AUC, not just accuracy
+Each .sav file contains preprocessing and Logistic Regression in one pipeline.
+The script also creates models/meta.json and models/model_report.md.
 """
 import json
 import pickle
-import warnings
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import sklearn
+from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import make_scorer, recall_score
+from sklearn.metrics import (accuracy_score, f1_score, make_scorer, recall_score,
+                             roc_auc_score)
 from sklearn.model_selection import (RepeatedStratifiedKFold, StratifiedGroupKFold,
                                      cross_validate)
 from sklearn.pipeline import Pipeline, make_pipeline
-from sklearn.preprocessing import LabelEncoder, StandardScaler
-from sklearn.svm import SVC
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-warnings.filterwarnings("ignore")
 ROOT = Path(__file__).parent
 DATA, OUT = ROOT / "Datasets", ROOT / "models"
 OUT.mkdir(exist_ok=True)
@@ -51,7 +38,7 @@ YESNO = [[1, "No"], [2, "Yes"]]      # lung dataset codes: 1 = No, 2 = Yes
 BIN = [[0, "No"], [1, "Yes"]]
 
 
-# ----------------------------------------------------------------- field specs
+# Information used to build the input fields in the app
 def num(col, label, kind="float", lo=None, hi=None, help=None, zero_unknown=False):
     return dict(col=col, label=label, kind=kind, lo=lo, hi=hi, help=help,
                 zero_unknown=zero_unknown)
@@ -87,11 +74,12 @@ def finish_fields(fields, X):
     return fields
 
 
-# ---------------------------------------------------------------- the 5 datasets
+# Load each dataset and create its model
 def load_diabetes():
     df = pd.read_csv(DATA / "diabetes_data.csv")
     X, y = df.drop(columns="Outcome"), df["Outcome"]
     zero_cols = ["Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI"]
+    # In these columns, zero means the measurement was not recorded.
     model = Pipeline([
         ("prep", ColumnTransformer(
             [("zeros_are_missing", SimpleImputer(missing_values=0, strategy="median"), zero_cols)],
@@ -118,8 +106,16 @@ def load_diabetes():
 def load_heart():
     df = pd.read_csv(DATA / "heart_disease_data.csv")
     X, y = df.drop(columns="target"), df["target"]
-    # classes are already balanced (165 vs 138), so no class weights are needed here
-    model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000))
+    # These values are category codes, not continuous measurements.
+    nominal = ["cp", "restecg", "slope", "thal"]
+    numeric = [column for column in X.columns if column not in nominal]
+    model = Pipeline([
+        ("prep", ColumnTransformer([
+            ("nominal", OneHotEncoder(handle_unknown="ignore"), nominal),
+            ("numeric", StandardScaler(), numeric),
+        ])),
+        ("clf", LogisticRegression(max_iter=5000)),
+    ])
     fields = [
         num("age", "Age", "int", 1, 120),
         choice("sex", "Sex", [[0, "Female"], [1, "Male"]]),
@@ -143,22 +139,26 @@ def load_heart():
 
 def load_parkinsons():
     df = pd.read_csv(DATA / "parkinson_data.csv")
-    groups = df["name"].str.extract(r"(S\d+)")[0]          # one id per person
+    # Each person has several voice recordings. Keep their recordings together in CV.
+    groups = df["name"].str.extract(r"(S\d+)")[0]
     X, y = df.drop(columns=["name", "status"]), df["status"]
-    model = SVC(kernel="linear", probability=True, random_state=0)
+    model = Pipeline([
+        ("scale", StandardScaler()),
+        ("clf", LogisticRegression(class_weight="balanced", C=0.05, max_iter=5000)),
+    ])
     fields = [num(c, c) for c in X.columns]
     return dict(key="parkinsons", title="Parkinson's", file="parkinsons_model.sav", X=X, y=y,
                 model=model, fields=fields, groups=groups,
-                note="LOW reliability. Only 32 people in the training data; "
-                     "patient-wise AUC is about 0.7. Experimental demo.")
+                note="Patient-wise cross-validation results are reported below. "
+                     "Small dataset; experimental screening demo only.")
 
 
 def load_lung():
-    df = pd.read_csv(DATA / "survey lung cancer.csv")
+    df = pd.read_csv(DATA / "survey_lung_cancer.csv")
     df.columns = df.columns.str.strip()
-    df["GENDER"] = LabelEncoder().fit_transform(df["GENDER"])          # F=0, M=1
-    df["LUNG_CANCER"] = LabelEncoder().fit_transform(df["LUNG_CANCER"])  # NO=0, YES=1
-    df = df.drop_duplicates()                                          # 33 duplicate rows
+    df["GENDER"] = df["GENDER"].map({"F": 0, "M": 1})
+    df["LUNG_CANCER"] = df["LUNG_CANCER"].map({"NO": 0, "YES": 1})
+    df = df.drop_duplicates()
     X, y = df.drop(columns="LUNG_CANCER"), df["LUNG_CANCER"]
     model = make_pipeline(StandardScaler(),
                           LogisticRegression(class_weight="balanced", max_iter=5000))
@@ -180,41 +180,72 @@ def load_lung():
 
 
 def load_thyroid():
-    df = pd.read_csv(DATA / "preprocessed_hypothyroid.csv")
-    df = df[df["age"] <= 120]                                           # drops the age=455 row
-    X, y = df.drop(columns="binaryClass"), df["binaryClass"]            # 1 = hypothyroid
-    model = make_pipeline(StandardScaler(),
-                          LogisticRegression(class_weight="balanced", max_iter=5000))
-    t3_fill = float(X.loc[X["T3 measured"] == 1, "T3"].mean())
+    columns = ["age", "sex", "on thyroxine", "TSH", "T3 measured", "T3", "TT4", "binaryClass"]
+    df = pd.read_csv(DATA / "hypothyroid.csv", na_values=["?"])[columns].copy()
+
+    numeric_columns = ["age", "TSH", "T3", "TT4"]
+    for column in numeric_columns:
+        df[column] = pd.to_numeric(df[column], errors="coerce")
+
+    df["sex"] = df["sex"].map({"F": 0, "M": 1})
+    for column in ["on thyroxine", "T3 measured"]:
+        df[column] = df[column].map({"f": 0, "t": 1})
+    df["binaryClass"] = df["binaryClass"].map({"P": 0, "N": 1})
+    # Remove implausible ages; missing feature values are filled by the pipeline.
+    df = df[df["age"].isna() | (df["age"] <= 120)].dropna(subset=["binaryClass"]).copy()
+
+    X, y = df.drop(columns="binaryClass"), df["binaryClass"].astype(int)
+    numeric_features = ["age", "TSH", "T3", "TT4"]
+    binary_features = ["sex", "on thyroxine", "T3 measured"]
+    model = Pipeline([
+        ("prep", ColumnTransformer([
+            ("numeric", SimpleImputer(strategy="median"), numeric_features),
+            ("binary", SimpleImputer(strategy="most_frequent"), binary_features),
+        ])),
+        ("scale", StandardScaler()),
+        ("clf", LogisticRegression(class_weight="balanced", max_iter=5000)),
+    ])
+    t3_fill = float(X["T3"].dropna().median())
     fields = [
         num("age", "Age", "int", 1, 120),
-        # NOTE: in this dataset F=1 and M=0 (the original app label had this backwards)
-        choice("sex", "Sex", [[1, "Female"], [0, "Male"]]),
+        choice("sex", "Sex", [[0, "Female"], [1, "Male"]]),
         choice("on thyroxine", "Currently on thyroxine", BIN),
         num("TSH", "TSH (mIU/L)", "float", 0.0, 600.0),
         choice("T3 measured", "T3 was measured", BIN),
         dict(num("T3", "T3 (nmol/L)", "float", 0.0, 12.0,
-                 "Ignored (average value used) when T3 was not measured."),
+                 "Ignored (median value used) when T3 was not measured."),
              fill_if_zero="T3 measured", fill_value=t3_fill),
         num("TT4", "TT4 (nmol/L)", "float", 0.0, 450.0),
     ]
-    # sex has a few imputed fractional values in the source file; use the real codes
-    X = X.copy()
-    return dict(key="thyroid", title="Hypo-Thyroid", file="Thyroid_model.sav", X=X, y=y,
+    return dict(key="thyroid", title="Hypo-Thyroid", file="thyroid_model.sav", X=X, y=y,
                 model=model, fields=fields, groups=None,
-                note="Good separation on this dataset (high AUC) but trained on one public dataset.")
+                note="Imputation is learned inside the training pipeline; performance is cross-validated.")
 
 
-# ------------------------------------------------------------------- evaluation
+# Evaluate each model
 def evaluate(spec):
     X, y, model = spec["X"], spec["y"], spec["model"]
-    if spec["groups"] is not None:                       # patient-wise, averaged over 5 seeds
+    if spec["groups"] is not None:
+        # For Parkinson's, calculate metrics after combining all validation folds.
         runs = []
         for seed in range(5):
             cv = StratifiedGroupKFold(5, shuffle=True, random_state=seed)
-            r = cross_validate(model, X, y, cv=cv, groups=spec["groups"], scoring=SCORING)
-            runs.append({k: r["test_" + k].mean() for k in SCORING})
-        return {k: float(np.mean([r[k] for r in runs])) for k in SCORING}, "5x patient-wise 5-fold CV"
+            oof_pred = np.empty(len(y), dtype=int)
+            oof_prob = np.empty(len(y), dtype=float)
+            for train_idx, test_idx in cv.split(X, y, groups=spec["groups"]):
+                fitted = clone(model).fit(X.iloc[train_idx], y.iloc[train_idx])
+                oof_pred[test_idx] = fitted.predict(X.iloc[test_idx])
+                positive_index = list(fitted.classes_).index(1)
+                oof_prob[test_idx] = fitted.predict_proba(X.iloc[test_idx])[:, positive_index]
+            runs.append({
+                "accuracy": accuracy_score(y, oof_pred),
+                "sensitivity": recall_score(y, oof_pred, pos_label=1, zero_division=0),
+                "specificity": recall_score(y, oof_pred, pos_label=0, zero_division=0),
+                "f1": f1_score(y, oof_pred, pos_label=1, zero_division=0),
+                "roc_auc": roc_auc_score(y, oof_prob),
+            })
+        return {k: float(np.mean([run[k] for run in runs])) for k in SCORING}, \
+            "5 repeats of patient-wise stratified 5-fold CV (OOF metrics aggregated per repeat)"
     cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=3, random_state=0)
     r = cross_validate(model, X, y, cv=cv, scoring=SCORING)
     return {k: float(r["test_" + k].mean()) for k in SCORING}, "3x repeated stratified 5-fold CV"
@@ -228,6 +259,14 @@ def main():
         print(f"\n=== {s['title']}  ({len(s['X'])} rows, {int(s['y'].sum())} positive) ===")
         metrics, how = evaluate(s)
         print("  " + how + ": " + ", ".join(f"{k}={v:.3f}" for k, v in metrics.items()))
+        if s["key"] == "parkinsons":
+            n_patients = int(s["groups"].nunique())
+            s["note"] = (
+                f"Patient-wise CV across {n_patients} participants: ROC-AUC "
+                f"{metrics['roc_auc']:.2f}, sensitivity {metrics['sensitivity']:.2f}, "
+                f"specificity {metrics['specificity']:.2f}. Small dataset; "
+                "experimental screening demo only."
+            )
         s["model"].fit(s["X"], s["y"])
         with open(OUT / s["file"], "wb") as fh:
             pickle.dump(s["model"], fh)
@@ -237,7 +276,7 @@ def main():
             metrics=metrics, evaluation=how, n_rows=int(len(s["X"])),
             n_positive=int(s["y"].sum()), note=s["note"])
         rows.append((s["title"], len(s["X"]), metrics))
-    (OUT / "meta.json").write_text(json.dumps(meta, indent=2))
+    (OUT / "meta.json").write_text(json.dumps(meta, indent=2, allow_nan=False))
 
     lines = ["# Model report (cross-validated)\n",
              "| Model | Rows | Accuracy | Sensitivity | Specificity | F1 | ROC-AUC |",
